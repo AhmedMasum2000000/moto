@@ -47,3 +47,5 @@ jobs:
             scripts/**
             package.json
             package-lock.json
+            README.md
+            .gitignore
