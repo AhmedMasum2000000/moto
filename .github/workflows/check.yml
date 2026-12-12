@@ -10,11 +10,16 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: npm
-      - run: npm ci
-      - run: npm test
-      - run: npm run build
-      - run: node --check app.js && node --check cms/public.js && node --check cms/finder.js && node --check control-room/app.js
+      - name: Only the blank holding site is published
+        run: |
+          deployed=$(git ls-files | grep -v -E '^(\.github/|\.gitignore$|README\.md$)' | sort | tr '\n' ' ')
+          echo "Published files: $deployed"
+          [ "$deployed" = ".htaccess index.html robots.txt " ] || { echo "Unexpected files would be published"; exit 1; }
+      - name: Blank page and security rules are in place
+        run: |
+          grep -q 'noindex' index.html
+          ! grep -qi '<script' index.html
+          grep -q 'Disallow: /' robots.txt
+          for rule in 'Options -Indexes' 'RewriteRule (^|/)\. - [F]' 'R=404' 'Content-Security-Policy' 'Strict-Transport-Security' 'X-Frame-Options'; do
+            grep -qF -- "$rule" .htaccess || { echo "missing: $rule"; exit 1; }
+          done

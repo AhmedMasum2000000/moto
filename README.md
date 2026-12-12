@@ -1,39 +1,28 @@
-# Moto Market
+# Moto Market — blank holding site
 
-The English control room and branded storefront share one Supabase backend. GitHub Pages hosts the website. Supabase hosts staff sign-in, content, pictures, revisions and customer requests. The existing /admin/ address opens /control-room/.
+On 2026-12-12 motolubebangladesh.com was emptied to a blank page, ready for a new design.
 
-- Website: https://motolubebangladesh.com/
-- Staff workspace: https://motolubebangladesh.com/control-room/
-- Staff guide: CONTROL_ROOM_PLAN.md
+## What is live
+- `index.html`: a blank white page (not indexed by search engines).
+- `robots.txt`: asks search engines to stay away.
+- `.htaccess`: HTTPS only, read-only (GET/HEAD), every other path returns 404,
+  hidden files and scripts are refused, strict security headers.
 
-## Editing and live updates
+## What was kept (nothing was deleted)
+- The Supabase project: database (content, revisions, orders, staff), photo
+  storage, staff logins and the `moto-admin` function.
+- The public order/booking function `moto-request` was switched off (it answers
+  410 Gone) so nobody can send orders to a site that has no shop.
+- All accounts, keys and the cPanel deploy.
 
-Choose a task, save the draft, preview it and publish. Products, prices, discounts, colours, model compatibility, categories, services, menus, banners, logos, contact details, text, HTML/CSS pages and template posts are editable. A publication sends a small revision signal to open storefronts. A 30-second check catches reconnects. A customer filling a form gets a refresh prompt to preserve their typing.
+## Restore the old site
+The last live version is commit `ba23a3c57062cc50011fe2ce9cae1a1dc584a4bc`
+(merge of PR #34). To bring it back on `main`:
 
-Products assigned to a selected model appear in that model's search results. Universal products explicitly specify bikes, cars or both. Unassigned products remain in the general catalogue. Colour options have names, swatches, individual pictures and availability. Selected colours remain separate cart lines and are checked by the server.
+    git checkout ba23a3c57062cc50011fe2ce9cae1a1dc584a4bc -- .
+    git rm -q .htaccess
+    git commit -m "Restore Moto Market site"
 
-## Staff permissions
-
-Administrators have full content, publishing, restore, request and staff-management access. Content Managers edit website content and may publish only when enabled by an Administrator. Service Coordinators manage customer requests.
-
-Staff can change their own password. Only Administrators can create staff, change another person's role, reset their password or disable access. Credentials live in Supabase Auth. Website files contain no staff passwords or GitHub tokens. The former Studio credential vault is retired; its passwords cannot be transferred. Use connected staff access.
-
-## Requests
-
-Orders and bookings are saved with a receipt. Server checks recalculate prices and colour availability. Retrying an unchanged request produces the same receipt. Requests are not online payments, inventory reservations or guaranteed service slots; staff contact the customer before confirming.
-
-## Development and deployment
-
-Use Node 22 or newer. Run npm ci, npm test and npm run build. The generated browser client is committed so GitHub Pages needs no application server. A local preview can run at http://127.0.0.1:8781.
-
-Apply the Supabase migrations in order and deploy the two Edge Functions with their schema module. moto-admin requires a staff JWT plus a current active role. moto-request uses custom publishable-key authentication and exposes only validated guest request submission. Service credentials exist only in the Edge Function environment.
-
-main is the source branch. Publish its tree to gh-pages with .nojekyll; the Pages workflow runs from that permitted branch. Content publishing changes the database directly and requires no Git commit. Recheck branch heads before deploying source changes.
-
-The integration check is scripts/verify-backend.mjs. Supply MOTO_USERNAME and MOTO_PASSWORD privately as environment variables. It makes reversible QA edits, exercises permissions, images and requests, and restores the original content. Never commit those credentials.
-
-## Limits
-
-Coded pages accept sandboxed HTML/CSS; scripts and forms are disabled. Social crawlers that do not execute JavaScript may see static fallback sharing metadata. Pictures accept JPG, PNG or WebP, up to 5 MB. Staff see the latest 200 requests and 30 revisions.
-
-Enable project-level leaked-password protection when available on the organization's plan: https://supabase.com/docs/guides/auth/password-security. Change temporary preview credentials before staff handover.
+Then redeploy `moto-request` from `supabase/functions/moto-request` and push.
+A full offline copy is in moto-backup-2026-12-12.zip (code, published content,
+orders, staff, 308 photos; checksums in SHA256SUMS).
